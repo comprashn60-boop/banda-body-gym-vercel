@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Banda Body Gym Original de 6 Cuerdas | Bienestar Total</title>
+  <title>Banda Body Gym | Bienestar Total</title>
   <!-- SDK oficial de Telegram Mini Apps -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
@@ -35,6 +35,12 @@
     .img-box { position: relative; border-radius: 12px; overflow: hidden; cursor: zoom-in; border: 1px solid #eee; }
     .img-box img { width: 100%; height: auto; display: block; }
     .zoom-hint { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.75); color: #fff; font-size: 12px; padding: 5px 12px; border-radius: 20px; }
+
+    /* Galería de miniaturas */
+    .thumb-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .thumb-box { position: relative; border-radius: 8px; overflow: hidden; cursor: pointer; border: 2px solid transparent; aspect-ratio: 1 / 1; }
+    .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-box.active { border-color: var(--primary); }
 
     .cat-tag { display: inline-block; font-size: 11px; font-weight: 800; color: var(--green); letter-spacing: 1px; margin-top: 14px; text-transform: uppercase; }
     .title { font-size: 24px; font-weight: 800; color: var(--dark); margin: 4px 0 8px; line-height: 1.2; }
@@ -76,6 +82,13 @@
     .field input, .field select, .field textarea { width: 100%; padding: 12px; border: 1.5px solid #dcdde1; border-radius: 10px; font-size: 15px; outline: none; }
     .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
 
+    /* Selector de empresa de envío */
+    .courier-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .courier-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 1.5px solid #dcdde1; border-radius: 10px; padding: 12px 8px; font-size: 13px; font-weight: 700; text-align: center; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+    .courier-card input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+    .courier-card .courier-icon { font-size: 22px; }
+    .courier-card.selected { border-color: var(--primary); background: #fff4ec; color: var(--primary-hover); }
+
     /* Resumen de pago */
     .summary { background: #f8f9fa; border-radius: 10px; padding: 12px; margin: 14px 0; font-size: 14px; }
     .sum-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
@@ -102,33 +115,33 @@
 
   <div class="container">
     <div class="card">
-      <!-- Única foto principal ampliable -->
-      <div class="img-box" onclick="verFoto()">
-        <img id="fotoPrincipal" src="images/banda-body-gym-6-cuerdas-regalo.jpg" alt="Banda Body Gym Original de 6 Cuerdas" />
+      <!-- Foto principal ampliable + galería de miniaturas -->
+      <div class="img-box" onclick="verFoto(document.getElementById('fotoPrincipal').src)">
+        <img id="fotoPrincipal" src="images/banda-body-gym-6-cuerdas-regalo.jpg" alt="Banda Body Gym" />
         <div class="zoom-hint">🔍 Toca para ampliar</div>
       </div>
+      <div class="thumb-row" id="thumbRow"></div>
 
       <span class="cat-tag">FITNESS</span>
-      <h1 class="title">Banda Body Gym Original de 6 Cuerdas</h1>
-      <p class="desc">Set completo de entrenamiento de alta resistencia. Incluye 1 Banda de Pedal de 6 tubos y 1 Banda elástica para brazos, pecho y espalda. Ideal para tonificar todo el cuerpo en casa.</p>
+      <h1 class="title">Banda Body Gym</h1>
+      <p class="desc">Set completo de entrenamiento de alta resistencia. Incluye 2 bandas de pedal y 2 bandas elásticas para brazos, pecho y espalda. Ideal para tonificar todo el cuerpo en casa.</p>
 
       <div class="price-row">
-        <span class="old-price">L. 850.00</span>
-        <span class="new-price">L. 700.00</span>
+        <span class="new-price">L. 760.00</span>
         <span class="free-ship">ENVÍO GRATIS</span>
       </div>
 
       <div class="gift-banner">
-        🎁 <strong>¡OFERTA ESPECIAL HOY!</strong> Por tu compra, llévate una <strong>Regalía: Una banda para ejercitar brazos GRATIS</strong>.
+        🎁 <strong>¡OFERTA ESPECIAL HOY!</strong> Por tu compra, llévate una <strong>Regalía: dos bandas para ejercitar brazos GRATIS</strong>.
       </div>
 
       <div class="sec-label">Beneficios Clave</div>
       <ul class="benefits">
         <li>Tonifica abdomen, piernas, brazos y espalda</li>
-        <li>Diseño de 6 tubos de alta resistencia y durabilidad</li>
-        <li>Mangos de espuma cómodos y antideslizantes</li>
+        <li>Alta resistencia y durabilidad</li>
+        <li>Mangos antideslizantes</li>
         <li>Ligero, portátil y fácil de usar en casa</li>
-        <li>Incluye de regalo una banda extra para ejercitar brazos</li>
+        <li>Incluye de regalo DOS bandas extra para ejercitar brazos</li>
       </ul>
 
       <button class="btn-cta" onclick="document.getElementById('formulario').scrollIntoView({behavior:'smooth'})">
@@ -152,8 +165,8 @@
         <div class="field">
           <label>Elige tu cantidad *</label>
           <select id="cantidad" onchange="actualizarTotal()">
-            <option value="1">1 Unidad — L. 700.00 (Envío Gratis)</option>
-            <option value="2">2 Unidades (Oferta) — L. 1,200.00 (Ahorras L. 200)</option>
+            <option value="1">1 Set — L. 760.00 (Envío Gratis)</option>
+            <option value="2">2 Sets (Oferta) — L. 1,320.00 (Ahorras L. 200)</option>
           </select>
         </div>
 
@@ -191,11 +204,28 @@
           <input type="text" id="referencia" placeholder="Frente a pulpería, escuela, portón color..." required />
         </div>
 
+        <div class="field">
+          <label>Empresa de Envío *</label>
+          <div class="courier-options" id="courierOptions">
+            <label class="courier-card" for="courier-forza">
+              <input type="radio" name="courier" id="courier-forza" value="Forza Delivery" onchange="actualizarCourierUI()">
+              <span class="courier-icon">🚚</span>
+              <span>Forza Delivery</span>
+            </label>
+            <label class="courier-card" for="courier-cargo">
+              <input type="radio" name="courier" id="courier-cargo" value="Cargo Expreso" onchange="actualizarCourierUI()">
+              <span class="courier-icon">📦</span>
+              <span>Cargo Expreso</span>
+            </label>
+          </div>
+        </div>
+
         <div class="summary">
-          <div class="sum-row"><span>Producto:</span><span id="resCant">1 unidad</span></div>
-          <div class="sum-row"><span>Regalía:</span><span>Banda de brazos GRATIS</span></div>
+          <div class="sum-row"><span>Producto:</span><span id="resCant">1 Set</span></div>
+          <div class="sum-row"><span>Regalía:</span><span>Dos bandas de brazos GRATIS</span></div>
           <div class="sum-row"><span>Envío:</span><strong>GRATIS</strong></div>
-          <div class="sum-total"><span>Total a pagar:</span><span id="resTotal">L. 700.00</span></div>
+          <div class="sum-row"><span>Empresa de envío:</span><span id="resCourier">—</span></div>
+          <div class="sum-total"><span>Total a pagar:</span><span id="resTotal">L. 760.00</span></div>
         </div>
 
         <div class="cod-note">
@@ -214,7 +244,7 @@
 
       <div class="success-msg" id="exitoBox">
         <h3>🎉 ¡Gracias por tu compra!</h3>
-        <p>Tu pedido de la <strong>Banda Body Gym Original de 6 Cuerdas</strong> ha sido registrado. En breve coordinaremos tu entrega.</p>
+        <p>Tu pedido de la <strong>Banda Body Gym</strong> ha sido registrado. En breve coordinaremos tu entrega.</p>
       </div>
     </div>
   </div>
@@ -228,16 +258,51 @@
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    function verFoto() {
-      document.getElementById('fotoAmpliada').src = document.getElementById('fotoPrincipal').src;
+    function verFoto(src) {
+      document.getElementById('fotoAmpliada').src = src || document.getElementById('fotoPrincipal').src;
       document.getElementById('lightbox').style.display = 'flex';
     }
 
-    const PRECIOS = { "1": 700, "2": 1200 };
+    /* Galería del producto: la primera imagen es la foto de portada.
+       PENDIENTE: reemplazar por las fotos reales en cuanto se reciban
+       (ver images/README.txt). Por ahora usa la única foto disponible. */
+    const GALERIA = [
+      "images/banda-body-gym-6-cuerdas-regalo.jpg"
+    ];
+
+    function renderGaleria() {
+      const principal = document.getElementById('fotoPrincipal');
+      principal.src = GALERIA[0];
+      const row = document.getElementById('thumbRow');
+      if (GALERIA.length <= 1) { row.innerHTML = ""; return; }
+      row.innerHTML = GALERIA.map((src, i) => `
+        <div class="thumb-box ${i === 0 ? 'active' : ''}" onclick="event.stopPropagation(); seleccionarFoto(${i})">
+          <img src="${src}" alt="Banda Body Gym ${i + 1}">
+        </div>
+      `).join("");
+    }
+
+    function seleccionarFoto(i) {
+      document.getElementById('fotoPrincipal').src = GALERIA[i];
+      document.querySelectorAll('.thumb-box').forEach((el, idx) => el.classList.toggle('active', idx === i));
+    }
+
+    renderGaleria();
+
+    function actualizarCourierUI() {
+      document.querySelectorAll('.courier-card').forEach(el => el.classList.remove('selected'));
+      const checked = document.querySelector('input[name="courier"]:checked');
+      if (checked) {
+        checked.closest('.courier-card').classList.add('selected');
+        document.getElementById('resCourier').textContent = checked.value;
+      }
+    }
+
+    const PRECIOS = { "1": 760, "2": 1320 };
 
     function actualizarTotal() {
       const cant = document.getElementById('cantidad').value;
-      document.getElementById('resCant').textContent = cant === "1" ? "1 unidad" : "2 unidades";
+      document.getElementById('resCant').textContent = cant === "1" ? "1 Set" : "2 Sets";
       document.getElementById('resTotal').textContent = "L. " + PRECIOS[cant].toFixed(2);
     }
 
@@ -295,6 +360,12 @@
         return;
       }
 
+      const courierEl = document.querySelector('input[name="courier"]:checked');
+      if (!courierEl) {
+        alert("Selecciona con qué empresa de envío deseas tu pedido (Forza Delivery o Cargo Expreso).");
+        return;
+      }
+
       const btn = document.getElementById("btnEnviar");
       btn.disabled = true;
       btn.textContent = "PROCESANDO PEDIDO...";
@@ -302,16 +373,22 @@
       const cant = document.getElementById("cantidad").value;
       const direccion = document.getElementById("direccion").value.trim();
       const referencia = document.getElementById("referencia").value.trim();
+      const empresaEnvio = courierEl.value;
+
+      let direccionCompleta = direccion;
+      if (referencia) direccionCompleta += ` (Referencia: ${referencia})`;
+      direccionCompleta += ` — Envío: ${empresaEnvio}`;
 
       const datos = {
-        producto: "Banda Body Gym Original de 6 Cuerdas + Banda Brazos GRATIS",
+        producto: "Banda Body Gym",
         cantidad: Number(cant),
         total: PRECIOS[cant],
         nombre: document.getElementById("nombre").value.trim(),
         telefono: telefono,
         departamento: depSel.value,
         municipio: document.getElementById("municipio").value,
-        direccion: referencia ? `${direccion} (Referencia: ${referencia})` : direccion
+        direccion: direccionCompleta,
+        empresaEnvio: empresaEnvio
       };
 
       try {
