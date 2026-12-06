@@ -31,16 +31,24 @@
     /* Tarjeta Principal */
     .card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); margin-bottom: 18px; }
 
-    /* Única foto ampliable */
-    .img-box { position: relative; border-radius: 12px; overflow: hidden; cursor: zoom-in; border: 1px solid #eee; }
-    .img-box img { width: 100%; height: auto; display: block; }
-    .zoom-hint { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.75); color: #fff; font-size: 12px; padding: 5px 12px; border-radius: 20px; }
+    /* Carrusel táctil de fotos */
+    .carousel { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid #eee; background: #fff; }
+    .carousel-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-snap-stop: always; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .carousel-track::-webkit-scrollbar { display: none; }
+    .carousel-slide { flex: 0 0 100%; scroll-snap-align: start; cursor: zoom-in; aspect-ratio: 1 / 1; }
+    .carousel-slide img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; }
 
-    /* Galería de miniaturas */
-    .thumb-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-    .thumb-box { position: relative; border-radius: 8px; overflow: hidden; cursor: pointer; border: 2px solid transparent; aspect-ratio: 1 / 1; }
-    .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .thumb-box.active { border-color: var(--primary); }
+    .carousel-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.92); border: none; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: var(--dark); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.18); z-index: 5; line-height: 1; padding: 0; }
+    .carousel-arrow.prev { left: 8px; }
+    .carousel-arrow.next { right: 8px; }
+
+    .carousel-counter { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.75); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; z-index: 5; pointer-events: none; }
+
+    .carousel-dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; justify-content: center; align-items: center; gap: 6px; z-index: 5; background: rgba(0,0,0,0.35); padding: 5px 8px; border-radius: 20px; }
+    .carousel-dot { width: 7px; height: 7px; padding: 0; border-radius: 50%; background: rgba(255,255,255,0.65); border: 1px solid rgba(0,0,0,0.15); transition: width .2s ease, border-radius .2s ease, background-color .2s ease; }
+    .carousel-dot.active { background: var(--primary); width: 18px; border-radius: 4px; border-color: transparent; }
+
+    .zoom-hint { position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.75); color: #fff; font-size: 12px; padding: 5px 12px; border-radius: 20px; pointer-events: none; }
 
     .cat-tag { display: inline-block; font-size: 11px; font-weight: 800; color: var(--green); letter-spacing: 1px; margin-top: 14px; text-transform: uppercase; }
     .title { font-size: 24px; font-weight: 800; color: var(--dark); margin: 4px 0 8px; line-height: 1.2; }
@@ -120,12 +128,16 @@
 
   <div class="container">
     <div class="card">
-      <!-- Foto principal ampliable + galería de miniaturas -->
-      <div class="img-box" onclick="verFoto(document.getElementById('fotoPrincipal').src)">
-        <img id="fotoPrincipal" src="images/banda-body-gym-navidad.webp" alt="Banda Body Gym" />
+      <!-- Carrusel táctil de fotos: desliza izquierda/derecha o hacia abajo,
+           toca una foto para ampliarla en pantalla completa -->
+      <div class="carousel" id="carousel">
+        <div class="carousel-track" id="carouselTrack"></div>
+        <button type="button" class="carousel-arrow prev" onclick="carouselPrev()" aria-label="Foto anterior">‹</button>
+        <button type="button" class="carousel-arrow next" onclick="carouselNext()" aria-label="Foto siguiente">›</button>
+        <div class="carousel-counter" id="carouselCounter"></div>
+        <div class="carousel-dots" id="carouselDots"></div>
         <div class="zoom-hint">🔍 Toca para ampliar</div>
       </div>
-      <div class="thumb-row" id="thumbRow"></div>
 
       <span class="cat-tag">FITNESS</span>
       <h1 class="title">Banda Body Gym</h1>
@@ -272,13 +284,14 @@
     if (tg) { tg.ready(); tg.expand(); }
 
     function verFoto(src) {
-      document.getElementById('fotoAmpliada').src = src || document.getElementById('fotoPrincipal').src;
+      document.getElementById('fotoAmpliada').src = src || GALERIA[carouselIndex];
       document.getElementById('lightbox').style.display = 'flex';
     }
 
     /* Galería del producto: la primera imagen es la foto de portada.
-       Agrega más rutas aquí si se suman más fotos para la galería de
-       miniaturas (se muestra automáticamente cuando hay más de una). */
+       Agrega más rutas aquí si se suman más fotos; el carrusel, los
+       puntos, el contador y las flechas se arman solos a partir de esta
+       lista. */
     const GALERIA = [
       "images/banda-body-gym-navidad.webp",
       "images/banda-body-gym-rutina-1.webp",
@@ -286,22 +299,96 @@
       "images/banda-body-gym-resistencia.webp"
     ];
 
+    let carouselIndex = 0;
+    let carouselTouchMoved = false;
+    const carouselTrack = document.getElementById('carouselTrack');
+
     function renderGaleria() {
-      const principal = document.getElementById('fotoPrincipal');
-      principal.src = GALERIA[0];
-      const row = document.getElementById('thumbRow');
-      if (GALERIA.length <= 1) { row.innerHTML = ""; return; }
-      row.innerHTML = GALERIA.map((src, i) => `
-        <div class="thumb-box ${i === 0 ? 'active' : ''}" onclick="event.stopPropagation(); seleccionarFoto(${i})">
-          <img src="${src}" alt="Banda Body Gym ${i + 1}">
+      carouselTrack.innerHTML = GALERIA.map((src, i) => `
+        <div class="carousel-slide" onclick="onCarouselSlideClick(${i})">
+          <img src="${src}" alt="Banda Body Gym ${i + 1}" draggable="false">
         </div>
       `).join("");
+
+      const multiple = GALERIA.length > 1;
+      document.querySelectorAll('.carousel-arrow, .carousel-dots, .carousel-counter').forEach(el => {
+        el.style.display = multiple ? '' : 'none';
+      });
+
+      document.getElementById('carouselDots').innerHTML = multiple
+        ? GALERIA.map((_, i) => `<button type="button" class="carousel-dot" onclick="irAFoto(${i})" aria-label="Ir a la foto ${i + 1}"></button>`).join("")
+        : "";
+
+      actualizarIndicadoresCarousel();
     }
 
-    function seleccionarFoto(i) {
-      document.getElementById('fotoPrincipal').src = GALERIA[i];
-      document.querySelectorAll('.thumb-box').forEach((el, idx) => el.classList.toggle('active', idx === i));
+    function onCarouselSlideClick(i) {
+      if (carouselTouchMoved) return; // fue un deslizamiento, no un toque
+      verFoto(GALERIA[i]);
     }
+
+    function actualizarIndicadoresCarousel() {
+      document.querySelectorAll('.carousel-dot').forEach((d, i) => d.classList.toggle('active', i === carouselIndex));
+      const counterEl = document.getElementById('carouselCounter');
+      if (counterEl) counterEl.textContent = `${carouselIndex + 1}/${GALERIA.length}`;
+    }
+
+    function irAlIndice(i, smooth) {
+      carouselIndex = Math.max(0, Math.min(GALERIA.length - 1, i));
+      carouselTrack.scrollTo({ left: carouselIndex * carouselTrack.clientWidth, behavior: smooth === false ? 'auto' : 'smooth' });
+      actualizarIndicadoresCarousel();
+    }
+
+    function irAFoto(i) { irAlIndice(i); }
+    function carouselNext(loop) {
+      if (carouselIndex < GALERIA.length - 1) irAlIndice(carouselIndex + 1);
+      else if (loop) irAlIndice(0);
+    }
+    function carouselPrev() {
+      if (carouselIndex > 0) irAlIndice(carouselIndex - 1);
+    }
+
+    /* Mantiene el índice sincronizado cuando el usuario desliza
+       horizontalmente con el dedo (scroll nativo con snap). */
+    let carouselScrollTimeout;
+    carouselTrack.addEventListener('scroll', () => {
+      clearTimeout(carouselScrollTimeout);
+      carouselScrollTimeout = setTimeout(() => {
+        const idx = Math.round(carouselTrack.scrollLeft / carouselTrack.clientWidth);
+        if (idx !== carouselIndex && idx >= 0 && idx < GALERIA.length) {
+          carouselIndex = idx;
+          actualizarIndicadoresCarousel();
+        }
+      }, 80);
+    });
+
+    /* Deslizar hacia abajo también avanza a la siguiente foto. El swipe
+       horizontal se deja al scroll nativo (más suave); solo se
+       intercepta cuando el gesto es claramente vertical hacia abajo. */
+    (function initCarouselSwipeDown() {
+      const carousel = document.getElementById('carousel');
+      let startX = 0, startY = 0, verticalHandled = false;
+
+      carousel.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        carouselTouchMoved = false;
+        verticalHandled = false;
+      }, { passive: true });
+
+      carousel.addEventListener('touchmove', (e) => {
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+        if (Math.abs(dx) > 8 || Math.abs(dy) > 8) carouselTouchMoved = true;
+        if (!verticalHandled && dy > 70 && dy > Math.abs(dx) * 1.3) {
+          verticalHandled = true;
+          e.preventDefault();
+          carouselNext(true);
+        }
+      }, { passive: false });
+    })();
+
+    window.addEventListener('resize', () => irAlIndice(carouselIndex, false));
 
     renderGaleria();
 
