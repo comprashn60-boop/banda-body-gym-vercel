@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Banda Body Gym Original de 6 Cuerdas | Bienestar Total</title>
+  <!-- SDK oficial de Telegram Mini Apps -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-hover: #e65c00;
+      --green: #00a86b;
+      --dark: #1e272e;
+      --bg: #f5f6fa;
+      --card: #ffffff;
+      --text: #2f3640;
+      --muted: #718093;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    /* Barra superior */
+    .top-bar { background: var(--dark); color: #fff; text-align: center; font-size: 12px; padding: 8px 12px; font-weight: 600; }
+    .navbar { background: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #eaeaea; }
+    .brand { font-weight: 800; font-size: 18px; color: var(--dark); display: flex; align-items: center; gap: 6px; }
+    .brand span { color: var(--green); }
+
+    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+
+    /* Tarjeta Principal */
+    .card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); margin-bottom: 18px; }
+
+    /* Única foto ampliable */
+    .img-box { position: relative; border-radius: 12px; overflow: hidden; cursor: zoom-in; border: 1px solid #eee; }
+    .img-box img { width: 100%; height: auto; display: block; }
+    .zoom-hint { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.75); color: #fff; font-size: 12px; padding: 5px 12px; border-radius: 20px; }
+
+    .cat-tag { display: inline-block; font-size: 11px; font-weight: 800; color: var(--green); letter-spacing: 1px; margin-top: 14px; text-transform: uppercase; }
+    .title { font-size: 24px; font-weight: 800; color: var(--dark); margin: 4px 0 8px; line-height: 1.2; }
+    .desc { font-size: 14px; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+
+    /* Precio */
+    .price-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .old-price { text-decoration: line-through; color: #a4b0be; font-size: 16px; font-weight: 600; }
+    .new-price { color: var(--green); font-size: 28px; font-weight: 900; }
+    .free-ship { background: #e3fcef; color: var(--green); font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 6px; }
+
+    /* Banner de Regalía */
+    .gift-banner { background: #fff8e1; border: 1.5px dashed #fbc02d; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #5d4037; margin-bottom: 16px; }
+
+    /* Beneficios */
+    .sec-label { font-size: 12px; font-weight: 800; color: var(--dark); text-transform: uppercase; margin-bottom: 8px; }
+    .benefits { list-style: none; font-size: 14px; color: var(--text); margin-bottom: 18px; }
+    .benefits li { margin-bottom: 6px; padding-left: 20px; position: relative; }
+    .benefits li::before { content: "✓"; color: var(--green); font-weight: 900; position: absolute; left: 0; }
+
+    /* Botón CTA */
+    .btn-cta { width: 100%; background: var(--primary); color: #fff; border: none; padding: 16px; font-size: 16px; font-weight: 800; border-radius: 12px; cursor: pointer; box-shadow: 0 6px 15px rgba(255, 107, 0, 0.3); transition: transform 0.1s; }
+    .btn-cta:active { transform: scale(0.98); }
+    .btn-cta:disabled { opacity: .7; cursor: not-allowed; }
+    .trust-sub { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+    /* Garantías */
+    .guarantees { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 18px; }
+    .g-item { background: #fff; padding: 12px 8px; border-radius: 12px; font-size: 12px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .g-item span { display: block; font-size: 20px; margin-bottom: 4px; }
+
+    /* Formulario Directo */
+    .form-card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); border-top: 4px solid var(--primary); }
+    .form-card h2 { font-size: 20px; text-align: center; margin-bottom: 4px; }
+    .form-card p.sub { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 16px; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 12px; border: 1.5px solid #dcdde1; border-radius: 10px; font-size: 15px; outline: none; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+
+    /* Resumen de pago */
+    .summary { background: #f8f9fa; border-radius: 10px; padding: 12px; margin: 14px 0; font-size: 14px; }
+    .sum-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .sum-total { display: flex; justify-content: space-between; font-weight: 900; font-size: 17px; color: var(--green); border-top: 1px solid #e1e1e1; padding-top: 8px; margin-top: 6px; }
+
+    .cod-note { background: #e3fcef; color: #1e824c; font-size: 12px; padding: 10px; border-radius: 8px; margin-bottom: 14px; font-weight: 600; }
+    .error-note { display: none; background: #fdecea; color: #c0392b; font-size: 12px; padding: 10px; border-radius: 8px; margin-bottom: 14px; font-weight: 600; }
+    .error-note a { color: #c0392b; font-weight: 800; }
+
+    /* Lightbox */
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 9999; justify-content: center; align-items: center; padding: 16px; }
+    .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 8px; }
+
+    .success-msg { display: none; text-align: center; padding: 20px 10px; }
+    .success-msg h3 { color: var(--green); font-size: 22px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">🚚 Envíos GRATIS a todo Honduras &nbsp;|&nbsp; 💵 Pago 100% Contra Entrega</div>
+  <div class="navbar">
+    <div class="brand"><span>✔</span> Bienestar Total</div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <!-- Única foto principal ampliable -->
+      <div class="img-box" onclick="verFoto()">
+        <img id="fotoPrincipal" src="images/banda-body-gym-6-cuerdas-regalo.jpg" alt="Banda Body Gym Original de 6 Cuerdas" />
+        <div class="zoom-hint">🔍 Toca para ampliar</div>
+      </div>
+
+      <span class="cat-tag">FITNESS</span>
+      <h1 class="title">Banda Body Gym Original de 6 Cuerdas</h1>
+      <p class="desc">Set completo de entrenamiento de alta resistencia. Incluye 1 Banda de Pedal de 6 tubos y 1 Banda elástica para brazos, pecho y espalda. Ideal para tonificar todo el cuerpo en casa.</p>
+
+      <div class="price-row">
+        <span class="old-price">L. 850.00</span>
+        <span class="new-price">L. 700.00</span>
+        <span class="free-ship">ENVÍO GRATIS</span>
+      </div>
+
+      <div class="gift-banner">
+        🎁 <strong>¡OFERTA ESPECIAL HOY!</strong> Por tu compra, llévate una <strong>Regalía: Una banda para ejercitar brazos GRATIS</strong>.
+      </div>
+
+      <div class="sec-label">Beneficios Clave</div>
+      <ul class="benefits">
+        <li>Tonifica abdomen, piernas, brazos y espalda</li>
+        <li>Diseño de 6 tubos de alta resistencia y durabilidad</li>
+        <li>Mangos de espuma cómodos y antideslizantes</li>
+        <li>Ligero, portátil y fácil de usar en casa</li>
+        <li>Incluye de regalo una banda extra para ejercitar brazos</li>
+      </ul>
+
+      <button class="btn-cta" onclick="document.getElementById('formulario').scrollIntoView({behavior:'smooth'})">
+        ¡HACER PEDIDO AHORA!
+      </button>
+      <div class="trust-sub">💵 Pago contra entrega · 🚚 Envío gratis a todo Honduras</div>
+    </div>
+
+    <div class="guarantees">
+      <div class="g-item"><span>🚚</span>Envío Gratis<br>a toda Honduras</div>
+      <div class="g-item"><span>💵</span>Pago 100%<br>Contra Entrega</div>
+      <div class="g-item"><span>🛡️</span>Garantía<br>de Calidad</div>
+    </div>
+
+    <!-- Formulario Directo -->
+    <div class="form-card" id="formulario">
+      <h2>Completa tu Pedido</h2>
+      <p class="sub">Pagas en efectivo al recibir en la puerta de tu casa</p>
+
+      <form id="pedidoForm">
+        <div class="field">
+          <label>Elige tu cantidad *</label>
+          <select id="cantidad" onchange="actualizarTotal()">
+            <option value="1">1 Unidad — L. 700.00 (Envío Gratis)</option>
+            <option value="2">2 Unidades (Oferta) — L. 1,200.00 (Ahorras L. 200)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Nombre Completo *</label>
+          <input type="text" id="nombre" placeholder="Ej. Ana Rodríguez" required />
+        </div>
+
+        <div class="field">
+          <label>Teléfono / WhatsApp (8 dígitos) *</label>
+          <input type="tel" id="telefono" placeholder="Ej. 99887766" maxlength="9" required />
+        </div>
+
+        <div class="field">
+          <label>Departamento *</label>
+          <select id="departamento" required onchange="llenarMunicipios()">
+            <option value="">Selecciona tu departamento...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Municipio *</label>
+          <select id="municipio" required>
+            <option value="">Elige departamento primero...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Dirección Exacta *</label>
+          <textarea id="direccion" rows="2" placeholder="Colonia, bloque, calle, número de casa..." required></textarea>
+        </div>
+
+        <div class="field">
+          <label>Punto de Referencia *</label>
+          <input type="text" id="referencia" placeholder="Frente a pulpería, escuela, portón color..." required />
+        </div>
+
+        <div class="summary">
+          <div class="sum-row"><span>Producto:</span><span id="resCant">1 unidad</span></div>
+          <div class="sum-row"><span>Regalía:</span><span>Banda de brazos GRATIS</span></div>
+          <div class="sum-row"><span>Envío:</span><strong>GRATIS</strong></div>
+          <div class="sum-total"><span>Total a pagar:</span><span id="resTotal">L. 700.00</span></div>
+        </div>
+
+        <div class="cod-note">
+          💵 PAGO CONTRA ENTREGA EN EFECTIVO: Pagas únicamente cuando recibas tu paquete en tu puerta.
+        </div>
+
+        <div class="error-note" id="errorNote">
+          No pudimos enviar tu pedido automáticamente. Intenta de nuevo o escríbenos a
+          <a href="https://wa.me/50487353593" target="_blank" rel="noopener">WhatsApp</a>.
+        </div>
+
+        <button type="submit" class="btn-cta" id="btnEnviar">
+          CONFIRMAR Y PAGAR AL RECIBIR (EFECTIVO)
+        </button>
+      </form>
+
+      <div class="success-msg" id="exitoBox">
+        <h3>🎉 ¡Gracias por tu compra!</h3>
+        <p>Tu pedido de la <strong>Banda Body Gym Original de 6 Cuerdas</strong> ha sido registrado. En breve coordinaremos tu entrega.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="this.style.display='none'">
+    <img id="fotoAmpliada" src="" alt="Vista ampliada" />
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    function verFoto() {
+      document.getElementById('fotoAmpliada').src = document.getElementById('fotoPrincipal').src;
+      document.getElementById('lightbox').style.display = 'flex';
+    }
+
+    const PRECIOS = { "1": 700, "2": 1200 };
+
+    function actualizarTotal() {
+      const cant = document.getElementById('cantidad').value;
+      document.getElementById('resCant').textContent = cant === "1" ? "1 unidad" : "2 unidades";
+      document.getElementById('resTotal').textContent = "L. " + PRECIOS[cant].toFixed(2);
+    }
+
+    const honduras = {
+      "Atlántida": ["La Ceiba", "El Porvenir", "Esparta", "Jutiapa", "La Masica", "San Francisco", "Tela", "Arizona"],
+      "Choluteca": ["Choluteca", "Apacilagua", "Concepción de María", "Duyure", "El Corpus", "El Triunfo", "Marcovia", "Morolica", "Namasigüe", "Orocuina", "Pespire", "San Antonio de Flores", "San Isidro", "San José", "San Marcos de Colón", "Santa Ana de Yusguare"],
+      "Colón": ["Trujillo", "Balfate", "Iriona", "Limón", "Sabá", "Santa Fe", "Santa Rosa de Aguán", "Sonaguera", "Tocoa", "Bonito Oriental"],
+      "Comayagua": ["Comayagua", "Ajuterique", "El Rosario", "Esquías", "Humuya", "La Libertad", "Lamaní", "La Trinidad", "Lejamaní", "Meámbar", "Minas de Oro", "Ojos de Agua", "San Jerónimo", "San José de Comayagua", "San José del Potrero", "San Luis", "San Sebastián", "Siguatepeque", "Villa de San Antonio", "Las Lajas", "Taulabé"],
+      "Copán": ["Santa Rosa de Copán", "Cabañas", "Concepción", "Copán Ruinas", "Corquín", "Cucuyagua", "Dolores", "Dulce Nombre", "El Paraíso", "Florida", "La Jigua", "La Unión", "Nueva Arcadia", "San Agustín", "San Antonio", "San Jerónimo", "San José", "San Juan de Opoa", "San Nicolás", "San Pedro", "Santa Rita", "Trinidad de Copán", "Veracruz"],
+      "Cortés": ["San Pedro Sula", "Choloma", "Omoa", "Pimienta", "Potrerillos", "Puerto Cortés", "San Antonio de Cortés", "San Francisco de Yojoa", "San Manuel", "Santa Cruz de Yojoa", "Villanueva", "La Lima"],
+      "El Paraíso": ["Yuscarán", "Alauca", "Danlí", "El Paraíso", "Güinope", "Jacaleapa", "Liure", "Morocelí", "Oropolí", "Potrerillos", "San Antonio de Flores", "San Lucas", "San Matías", "Soledad", "Teupasenti", "Texiguat", "Vado Ancho", "Yauyupe", "Trojes"],
+      "Francisco Morazán": ["Distrito Central (Tegucigalpa / Comayagüela)", "Alubarén", "Cedros", "Curarén", "El Porvenir", "Guaimaca", "La Libertad", "La Venta", "Lepaterique", "Maraita", "Marale", "Nueva Armenia", "Ojojona", "Orica", "Reitoca", "Sabanagrande", "San Antonio de Oriente", "San Buenaventura", "San Ignacio", "San Juan de Flores", "San Miguelito", "Santa Ana", "Santa Lucía", "Talanga", "Tatumbla", "Valle de Ángeles", "Villa de San Francisco", "Vallecillo"],
+      "Gracias a Dios": ["Puerto Lempira", "Brus Laguna", "Ahuas", "Juan Francisco Bulnes", "Ramón Villeda Morales", "Wampusirpi"],
+      "Intibucá": ["La Esperanza", "Camasca", "Colomoncagua", "Concepción", "Dolores", "Intibucá", "Jesús de Otoro", "Magdalena", "Masaguara", "San Antonio", "San Isidro", "San Juan", "San Marcos de la Sierra", "San Miguelito", "Santa Lucía", "Yamaranguila", "San Francisco de Opalaca"],
+      "Islas de la Bahía": ["Roatán", "Guanaja", "José Santos Guardiola", "Utila"],
+      "La Paz": ["La Paz", "Aguanqueterique", "Cabañas", "Cane", "Chinacla", "Guajiquiro", "Lauterique", "Marcala", "Mercedes de Oriente", "Opatoro", "San Antonio del Norte", "San José", "San Juan", "San Pedro de Tutule", "Santa Ana", "Santa Elena", "Santa María", "Santiago de Puringla", "Yarula"],
+      "Lempira": ["Gracias", "Belén", "Candelaria", "Cololaca", "Erandique", "Gualcince", "Guarita", "La Campa", "La Iguala", "Las Flores", "La Unión", "La Virtud", "Lepaera", "Mapulaca", "Piraera", "San Andrés", "San Francisco", "San Juan Guarita", "San Manuel Colohete", "San Rafael", "San Sebastián", "Santa Cruz", "Talgua", "Tambla", "Tomalá", "Valladolid", "Virginia", "San Marcos de Caiquín"],
+      "Ocotepeque": ["Ocotepeque", "Belén Gualcho", "Concepción", "Dolores Merendón", "Fraternidad", "La Encarnación", "La Labor", "Lucerna", "Mercedes", "San Fernando", "San Francisco del Valle", "San Jorge", "San Marcos", "Santa Fe", "Sensenti", "Sinuapa"],
+      "Olancho": ["Juticalpa", "Campamento", "Catacamas", "Concordia", "Dulce Nombre de Culmí", "El Rosario", "Esquipulas del Norte", "Gualaco", "Guarizama", "Guata", "Guayape", "Jano", "La Unión", "Mangulile", "Manto", "Salamá", "San Esteban", "San Francisco de Becerra", "San Francisco de la Paz", "Santa María del Real", "Silca", "Yocón", "Patuca"],
+      "Santa Bárbara": ["Santa Bárbara", "Arada", "Atima", "Azacualpa", "Ceguaca", "Concepción del Norte", "Concepción del Sur", "Chinda", "El Níspero", "Gualala", "Ilama", "Las Vegas", "Macuelizo", "Naranjito", "Nuevo Celilac", "Petoa", "Protección", "Quimistán", "San Francisco de Ojuera", "San José de Colinas", "San Luis", "San Marcos", "San Nicolás", "San Pedro Zacapa", "San Vicente Centenario", "Santa Rita", "Trinidad", "Nueva Frontera"],
+      "Valle": ["Nacaome", "Alianza", "Amapala", "Aramecina", "Caridad", "Goascorán", "Langue", "San Francisco de Coray", "San Lorenzo"],
+      "Yoro": ["Yoro", "Arenal", "El Negrito", "El Progreso", "Jocón", "Morazán", "Olanchito", "Santa Rita", "Sulaco", "Victoria", "Yorito"]
+    };
+
+    const depSel = document.getElementById("departamento");
+    Object.keys(honduras).sort().forEach(d => {
+      const o = document.createElement("option");
+      o.value = d; o.textContent = d; depSel.appendChild(o);
+    });
+
+    function llenarMunicipios() {
+      const mSel = document.getElementById("municipio");
+      mSel.innerHTML = '<option value="">Selecciona tu municipio...</option>';
+      (honduras[depSel.value] || []).sort().forEach(m => {
+        const o = document.createElement("option");
+        o.value = m; o.textContent = m; mSel.appendChild(o);
+      });
+    }
+
+    function isPhoneValid(value) {
+      return /^\d{8}$/.test(value.replace(/\D/g, ""));
+    }
+
+    // Mismo Google Apps Script (Sheets + Telegram) que usa bienestar_total
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzBUHD--xe7p4Z0gPSice3aNfMEcUEJ7qdykyAUYNxCHzWDu9QdlChpx6oVhf77U4s1og/exec";
+
+    document.getElementById("pedidoForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const errorNote = document.getElementById("errorNote");
+      errorNote.style.display = "none";
+
+      const telefono = document.getElementById("telefono").value.trim();
+      if (!isPhoneValid(telefono)) {
+        alert("Ingresa un número de teléfono válido de 8 dígitos.");
+        return;
+      }
+
+      const btn = document.getElementById("btnEnviar");
+      btn.disabled = true;
+      btn.textContent = "PROCESANDO PEDIDO...";
+
+      const cant = document.getElementById("cantidad").value;
+      const direccion = document.getElementById("direccion").value.trim();
+      const referencia = document.getElementById("referencia").value.trim();
+
+      const datos = {
+        producto: "Banda Body Gym Original de 6 Cuerdas + Banda Brazos GRATIS",
+        cantidad: Number(cant),
+        total: PRECIOS[cant],
+        nombre: document.getElementById("nombre").value.trim(),
+        telefono: telefono,
+        departamento: depSel.value,
+        municipio: document.getElementById("municipio").value,
+        direccion: referencia ? `${direccion} (Referencia: ${referencia})` : direccion
+      };
+
+      try {
+        const response = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(datos)
+        });
+        if (!response.ok) throw new Error("La hoja de pedidos respondió con un error.");
+
+        document.getElementById("pedidoForm").style.display = "none";
+        document.getElementById("exitoBox").style.display = "block";
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      } catch (err) {
+        errorNote.style.display = "block";
+        btn.disabled = false;
+        btn.textContent = "CONFIRMAR Y PAGAR AL RECIBIR (EFECTIVO)";
+      }
+    });
+  </script>
+</body>
+</html>
