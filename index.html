@@ -67,6 +67,11 @@
     .btn-cta:disabled { opacity: .7; cursor: not-allowed; }
     .trust-sub { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
 
+    /* Banner de oferta antes del formulario */
+    .offer-banner { background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.06); margin-bottom: 18px; }
+    .offer-banner img { width: 100%; height: auto; display: block; }
+    .offer-banner .btn-cta { border-radius: 0; }
+
     /* Garantías */
     .guarantees { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 18px; }
     .g-item { background: #fff; padding: 12px 8px; border-radius: 12px; font-size: 12px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
@@ -154,6 +159,14 @@
       <div class="g-item"><span>🚚</span>Envío Gratis<br>a toda Honduras</div>
       <div class="g-item"><span>💵</span>Pago 100%<br>Contra Entrega</div>
       <div class="g-item"><span>🛡️</span>Garantía<br>de Calidad</div>
+    </div>
+
+    <!-- Banner de oferta -->
+    <div class="offer-banner">
+      <img src="images/banda-body-gym-oferta.webp" alt="Oferta 2 Bandas de Pedal + 2 Bandas para ejercitar brazos GRATIS por L. 760">
+      <button type="button" class="btn-cta" onclick="document.getElementById('formulario').scrollIntoView({behavior:'smooth'})">
+        SOLICITAR MI OFERTA
+      </button>
     </div>
 
     <!-- Formulario Directo -->
