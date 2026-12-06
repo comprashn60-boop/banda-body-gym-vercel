@@ -586,6 +586,10 @@
         });
         if (!response.ok) throw new Error("La hoja de pedidos respondió con un error.");
 
+        if (typeof fbq === "function") {
+          fbq('track', 'Purchase', { value: PRECIOS[cant], currency: 'HNL' });
+        }
+
         document.getElementById("pedidoForm").style.display = "none";
         document.getElementById("exitoBox").style.display = "block";
         if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
