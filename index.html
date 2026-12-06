@@ -117,7 +117,7 @@
     <div class="card">
       <!-- Foto principal ampliable + galería de miniaturas -->
       <div class="img-box" onclick="verFoto(document.getElementById('fotoPrincipal').src)">
-        <img id="fotoPrincipal" src="images/banda-body-gym-6-cuerdas-regalo.jpg" alt="Banda Body Gym" />
+        <img id="fotoPrincipal" src="images/banda-body-gym-navidad.webp" alt="Banda Body Gym" />
         <div class="zoom-hint">🔍 Toca para ampliar</div>
       </div>
       <div class="thumb-row" id="thumbRow"></div>
@@ -264,10 +264,10 @@
     }
 
     /* Galería del producto: la primera imagen es la foto de portada.
-       PENDIENTE: reemplazar por las fotos reales en cuanto se reciban
-       (ver images/README.txt). Por ahora usa la única foto disponible. */
+       Agrega más rutas aquí si se suman más fotos para la galería de
+       miniaturas (se muestra automáticamente cuando hay más de una). */
     const GALERIA = [
-      "images/banda-body-gym-6-cuerdas-regalo.jpg"
+      "images/banda-body-gym-navidad.webp"
     ];
 
     function renderGaleria() {
