@@ -120,6 +120,9 @@
     .courier-card input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
     .courier-card .courier-icon { font-size: 22px; }
     .courier-card.selected { border-color: var(--primary); background: #fff4ec; color: var(--primary-hover); }
+    .courier-options.invalid .courier-card { border-color: #c0392b; }
+    .field-error { display: none; color: #c0392b; font-size: 11px; font-weight: 700; margin-top: 6px; }
+    .field-error.visible { display: block; }
 
     /* Resumen de pago */
     .summary { background: #f8f9fa; border-radius: 10px; padding: 12px; margin: 14px 0; font-size: 14px; }
@@ -266,6 +269,7 @@
               <span>Cargo Expreso</span>
             </label>
           </div>
+          <p class="field-error" id="courierError">Selecciona una empresa de envío para continuar (Forza Delivery o Cargo Expreso).</p>
         </div>
 
         <div class="summary">
@@ -482,6 +486,8 @@
       if (checked) {
         checked.closest('.courier-card').classList.add('selected');
         document.getElementById('resCourier').textContent = checked.value;
+        document.getElementById('courierOptions').classList.remove('invalid');
+        document.getElementById('courierError').classList.remove('visible');
       }
     }
 
@@ -549,7 +555,9 @@
 
       const courierEl = document.querySelector('input[name="courier"]:checked');
       if (!courierEl) {
-        alert("Selecciona con qué empresa de envío deseas tu pedido (Forza Delivery o Cargo Expreso).");
+        document.getElementById("courierOptions").classList.add("invalid");
+        document.getElementById("courierError").classList.add("visible");
+        document.getElementById("courierOptions").scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
 
