@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Confirmar venta | Bienestar Total</title>
+<style>
+  :root {
+    --primary: #ff6b00;
+    --primary-hover: #e65c00;
+    --green: #00a86b;
+    --dark: #1e272e;
+    --bg: #f5f6fa;
+    --muted: #718093;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--dark); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); max-width: 420px; width: 100%; }
+  h1 { font-size: 19px; margin-bottom: 4px; }
+  p.sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .field input, .field select { width: 100%; padding: 11px; border: 1.5px solid #dcdde1; border-radius: 10px; font-size: 15px; outline: none; }
+  .field input:focus, .field select:focus { border-color: var(--primary); }
+  .field-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .btn { width: 100%; background: var(--primary); color: #fff; border: none; padding: 14px; font-size: 15px; font-weight: 800; border-radius: 10px; cursor: pointer; margin-top: 6px; }
+  .btn:disabled { opacity: .6; cursor: not-allowed; }
+  .btn-secondary { background: none; color: var(--muted); font-weight: 600; font-size: 12px; text-decoration: underline; border: none; cursor: pointer; padding: 6px 0; }
+  .msg { display: none; border-radius: 10px; padding: 12px; font-size: 13px; font-weight: 600; margin-top: 14px; }
+  .msg.ok { display: block; background: #e3fcef; color: #1e824c; }
+  .msg.err { display: block; background: #fdecea; color: #c0392b; }
+  #claveStep, #formStep { display: none; }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>🔒 Confirmar venta</h1>
+    <p class="sub">Herramienta interna para avisarle a Meta cuando una venta a contra entrega quedó cobrada/entregada.</p>
+
+    <!-- Paso 1: pedir la clave una sola vez por dispositivo -->
+    <div id="claveStep">
+      <div class="field">
+        <label>Clave de confirmación</label>
+        <input type="password" id="clave" placeholder="La clave que configuraste en Vercel (PURCHASE_API_SECRET)">
+        <p class="field-hint">Se guarda en este navegador para que no tengas que escribirla cada vez.</p>
+      </div>
+      <button type="button" class="btn" onclick="guardarClave()">Continuar</button>
+    </div>
+
+    <!-- Paso 2: confirmar la venta -->
+    <div id="formStep">
+      <div class="field">
+        <label>ID del Pedido *</label>
+        <input type="text" id="orderId" placeholder="Pégalo desde tu Hoja (ID Pedido)">
+      </div>
+      <div class="field">
+        <label>Monto cobrado (Lempiras) *</label>
+        <input type="number" id="valor" placeholder="Ej. 760" min="0" step="0.01">
+      </div>
+      <div class="field">
+        <label>¿Cómo confirmaste la venta?</label>
+        <select id="medio">
+          <option value="phone_call">Llamada</option>
+          <option value="chat">WhatsApp / Chat</option>
+          <option value="other">Otro</option>
+        </select>
+      </div>
+      <button type="button" class="btn" id="btnConfirmar" onclick="confirmarVenta()">Confirmar Venta a Meta</button>
+      <button type="button" class="btn-secondary" onclick="olvidarClave()">Usar otra clave</button>
+      <div class="msg" id="msgBox"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "bt_purchase_api_key";
+
+    function init() {
+      let clave = null;
+      try { clave = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+      document.getElementById(clave ? "formStep" : "claveStep").style.display = "block";
+    }
+
+    function guardarClave() {
+      const clave = document.getElementById("clave").value.trim();
+      if (!clave) { alert("Escribe la clave primero."); return; }
+      try { localStorage.setItem(STORAGE_KEY, clave); } catch (e) {}
+      document.getElementById("claveStep").style.display = "none";
+      document.getElementById("formStep").style.display = "block";
+    }
+
+    function olvidarClave() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      document.getElementById("clave").value = "";
+      document.getElementById("formStep").style.display = "none";
+      document.getElementById("claveStep").style.display = "block";
+    }
+
+    function mostrarMensaje(tipo, texto) {
+      const box = document.getElementById("msgBox");
+      box.className = "msg " + tipo;
+      box.textContent = texto;
+    }
+
+    async function confirmarVenta() {
+      const orderId = document.getElementById("orderId").value.trim();
+      const valor = document.getElementById("valor").value;
+      const medio = document.getElementById("medio").value;
+      let clave = null;
+      try { clave = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+
+      if (!orderId || !valor) {
+        mostrarMensaje("err", "Completa el ID del Pedido y el monto.");
+        return;
+      }
+      if (!clave) {
+        mostrarMensaje("err", "No hay clave guardada. Usa 'Usar otra clave' para ingresarla.");
+        return;
+      }
+
+      const btn = document.getElementById("btnConfirmar");
+      btn.disabled = true;
+      btn.textContent = "Enviando...";
+
+      try {
+        const res = await fetch("/api/purchase", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-api-key": clave },
+          body: JSON.stringify({
+            value: Number(valor),
+            currency: "HNL",
+            order_id: orderId,
+            event_id: orderId,
+            action_source: medio
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.status === 401) {
+          mostrarMensaje("err", "Clave incorrecta. Usa 'Usar otra clave' para corregirla.");
+        } else if (!res.ok) {
+          mostrarMensaje("err", "Error: " + (data.error || "No se pudo confirmar la venta."));
+        } else {
+          mostrarMensaje("ok", "✅ Venta confirmada en Meta correctamente.");
+          document.getElementById("orderId").value = "";
+          document.getElementById("valor").value = "";
+        }
+      } catch (err) {
+        mostrarMensaje("err", "No se pudo conectar con el servidor. Intenta de nuevo.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirmar Venta a Meta";
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
