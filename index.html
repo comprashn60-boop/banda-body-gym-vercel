@@ -539,6 +539,16 @@
       return /^\d{8}$/.test(value.replace(/\D/g, ""));
     }
 
+    /* ID único por pedido: se usa como event_id del Lead (deduplicación
+       en Meta) y se guarda como referencia para disparar el Purchase
+       más adelante (ver api/purchase.js) cuando se confirme la venta. */
+    function generarOrderId() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return "ord_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+    }
+
+    let leadEnviado = false;
+
     // Mismo Google Apps Script (Sheets + Telegram) que usa bienestar_total
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzBUHD--xe7p4Z0gPSice3aNfMEcUEJ7qdykyAUYNxCHzWDu9QdlChpx6oVhf77U4s1og/exec";
 
@@ -569,10 +579,11 @@
       const direccion = document.getElementById("direccion").value.trim();
       const referencia = document.getElementById("referencia").value.trim();
       const empresaEnvio = courierEl.value;
+      const orderId = generarOrderId();
 
       let direccionCompleta = direccion;
       if (referencia) direccionCompleta += ` (Referencia: ${referencia})`;
-      direccionCompleta += ` — Envío: ${empresaEnvio}`;
+      direccionCompleta += ` — Envío: ${empresaEnvio} — ID Pedido: ${orderId}`;
 
       const datos = {
         producto: "Banda Body Gym",
@@ -583,7 +594,8 @@
         departamento: depSel.value,
         municipio: document.getElementById("municipio").value,
         direccion: direccionCompleta,
-        empresaEnvio: empresaEnvio
+        empresaEnvio: empresaEnvio,
+        orderId: orderId
       };
 
       try {
@@ -594,8 +606,14 @@
         });
         if (!response.ok) throw new Error("La hoja de pedidos respondió con un error.");
 
-        if (typeof fbq === "function") {
-          fbq('track', 'Purchase', { value: PRECIOS[cant], currency: 'HNL' });
+        /* Solo Lead aquí: el formulario es la intención de compra, no la
+           venta confirmada (pago contra entrega). El Purchase se dispara
+           aparte, desde el servidor, cuando se confirme el pago/entrega
+           (ver api/purchase.js). Se protege para que no se dispare más
+           de una vez por pedido. */
+        if (typeof fbq === "function" && !leadEnviado) {
+          leadEnviado = true;
+          fbq('track', 'Lead', { value: PRECIOS[cant], currency: 'HNL' }, { eventID: orderId });
         }
 
         document.getElementById("pedidoForm").style.display = "none";
